@@ -1,0 +1,7 @@
+package pt.agap2.udemyrestfull.exception;
+
+import java.time.LocalDateTime;
+
+public record ExceptionResponse(LocalDateTime timestamp, String message, String details) {
+
+}
