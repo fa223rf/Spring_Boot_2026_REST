@@ -1,8 +1,9 @@
 package pt.agap2.udemyrestfull.service;
 
 import java.util.List;
-import java.util.logging.Logger;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +14,7 @@ import pt.agap2.udemyrestfull.repository.PersonRepository;
 @Service
 public class PersonService {
 
-	private final Logger logger = Logger.getLogger(getClass().getSimpleName());
+	private final Logger logger = LoggerFactory.getLogger(getClass().getName());
 	
 	@Autowired
 	private PersonRepository personRep;
@@ -25,6 +26,7 @@ public class PersonService {
 	}
 	
 	public List<Person> findAll() {
+		logger.info("findAll INFO");
 		return personRep.findAll();
 	}
 	
