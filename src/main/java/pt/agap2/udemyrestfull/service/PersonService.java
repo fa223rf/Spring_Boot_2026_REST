@@ -1,55 +1,51 @@
 package pt.agap2.udemyrestfull.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
 import pt.agap2.udemyrestfull.model.Person;
+import pt.agap2.udemyrestfull.repository.PersonRepository;
 
 @Service
 public class PersonService {
 
-	private final AtomicLong counter = new AtomicLong();
 	private final Logger logger = Logger.getLogger(getClass().getSimpleName());
 	
-	public Person findById(String id) {
+	@Autowired
+	private PersonRepository personRep;
+	
+	public Person findById(Long id) {
 		logger.info("find one person");
 		
-		return mockPerson(1);
+		return personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
 	}
 	
 	public List<Person> findAll() {
-		var people = new ArrayList<Person>();
-		for (int i = 0; i < 8; i++)
-			people.add(mockPerson(i));
-		return people;
+		return personRep.findAll();
 	}
 	
 	public Person create(Person p) {
 		logger.info("create person");
-		p.setId(counter.incrementAndGet());
-		return p;
+		return personRep.save(p);
 	}
 	
 	public Person update(Person p) {
 		logger.info("update person");
-		return p;
+		Person entity = personRep.findById(p.getId()).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
+		entity.setFirstName(p.getFirstName());
+		entity.setLastName(p.getLastName());
+		entity.setAddress(p.getAddress());
+		entity.setGender(p.getGender());
+		return personRep.save(entity);
 	}
 	
-	public void delete(String id) {
+	public void delete(Long id) {
 		logger.info("delete person");
-	}
-
-	private Person mockPerson(int i) {
-		Person p = new Person();
-		p.setId(counter.incrementAndGet());
-		p.setFirstName("Francisco " + i);
-		p.setLastName("Fernandes " + i);
-		p.setAddress("Alguma morada");
-		p.setGender("Male");
-		return p;
+		Person del = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
+		personRep.delete(del);
 	}
 }
