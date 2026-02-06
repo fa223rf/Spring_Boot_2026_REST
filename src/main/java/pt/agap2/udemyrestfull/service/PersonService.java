@@ -7,7 +7,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import pt.agap2.udemyrestfull.dto.PersonDTO;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
+import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
+import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
 import pt.agap2.udemyrestfull.model.Person;
 import pt.agap2.udemyrestfull.repository.PersonRepository;
 
@@ -19,30 +22,31 @@ public class PersonService {
 	@Autowired
 	private PersonRepository personRep;
 	
-	public Person findById(Long id) {
+	public PersonDTO findById(Long id) {
 		logger.info("find one person");
-		
-		return personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
+		var entity = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
+		return parseObject(entity, PersonDTO.class);
 	}
 	
-	public List<Person> findAll() {
+	public List<PersonDTO> findAll() {
 		logger.info("findAll INFO");
-		return personRep.findAll();
+		return parseListObjects(personRep.findAll(), PersonDTO.class);
 	}
 	
-	public Person create(Person p) {
+	public PersonDTO create(PersonDTO p) {
 		logger.info("create person");
-		return personRep.save(p);
+		var entity = parseObject(p, Person.class);
+		return parseObject(personRep.save(entity), PersonDTO.class);
 	}
 	
-	public Person update(Person p) {
+	public PersonDTO update(PersonDTO p) {
 		logger.info("update person");
 		Person entity = personRep.findById(p.getId()).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
 		entity.setFirstName(p.getFirstName());
 		entity.setLastName(p.getLastName());
 		entity.setAddress(p.getAddress());
 		entity.setGender(p.getGender());
-		return personRep.save(entity);
+		return parseObject(personRep.save(entity), PersonDTO.class);
 	}
 	
 	public void delete(Long id) {
