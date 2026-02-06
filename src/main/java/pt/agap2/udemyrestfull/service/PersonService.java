@@ -8,7 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.dto.PersonDTOv2;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
+import pt.agap2.udemyrestfull.mapper.PersonMapper;
+
 import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
 import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
 import pt.agap2.udemyrestfull.model.Person;
@@ -21,6 +24,9 @@ public class PersonService {
 	
 	@Autowired
 	private PersonRepository personRep;
+	
+	@Autowired
+	private PersonMapper personMapper;
 	
 	public PersonDTO findById(Long id) {
 		logger.info("find one person");
@@ -37,6 +43,12 @@ public class PersonService {
 		logger.info("create person");
 		var entity = parseObject(p, Person.class);
 		return parseObject(personRep.save(entity), PersonDTO.class);
+	}
+	
+	public PersonDTOv2 create(PersonDTOv2 p) {
+		logger.info("create person v2");
+		var entity = personMapper.convertDTOtoEntity(p);
+		return personMapper.convertEntityToDTO(personRep.save(entity));
 	}
 	
 	public PersonDTO update(PersonDTO p) {

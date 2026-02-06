@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.dto.PersonDTOv2;
 import pt.agap2.udemyrestfull.service.PersonService;
 
 @RestController
@@ -36,6 +37,11 @@ public class PersonController {
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public PersonDTO create(@RequestBody PersonDTO p) {
+		return service.create(p);
+	}
+	
+	@PostMapping(value = "/v2", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public PersonDTOv2 create(@RequestBody PersonDTOv2 p) {
 		return service.create(p);
 	}
 	
