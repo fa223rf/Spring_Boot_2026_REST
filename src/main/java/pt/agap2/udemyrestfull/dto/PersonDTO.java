@@ -1,23 +1,25 @@
 package pt.agap2.udemyrestfull.dto;
 
-import java.time.LocalDate;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonFilter;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import pt.agap2.udemyrestfull.model.Gender;
 import pt.agap2.udemyrestfull.serializer.GenderSerializer;
 
+@JsonFilter("PersonFilter")
 public class PersonDTO {
 
 	private Long id;
 	private String firstName;
+	@JsonInclude(value = JsonInclude.Include.NON_NULL)
 	private String lastName;
 	private String address;
 	@JsonSerialize(using = GenderSerializer.class)
 	private Gender gender;
-	@JsonFormat(pattern = "dd-MM-yyyy")
-	private LocalDate birthDay = LocalDate.now();
+	@JsonInclude(value = JsonInclude.Include.NON_EMPTY)
+	private String phoneNumber = "";
+	private String sensitiveData = "Foo bar";
 
 	public Long getId() {
 		return id;
@@ -49,10 +51,16 @@ public class PersonDTO {
 	public void setGender(Gender gender) {
 		this.gender = gender;
 	}
-	public LocalDate getBirthDay() {
-		return birthDay;
+	public String getPhoneNumber() {
+		return phoneNumber;
 	}
-	public void setBirthDay(LocalDate birthDay) {
-		this.birthDay = birthDay;
+	public void setPhoneNumber(String phoneNumber) {
+		this.phoneNumber = phoneNumber;
+	}
+	public String getSensitiveData() {
+		return sensitiveData;
+	}
+	public void setSensitiveData(String sensitiveData) {
+		this.sensitiveData = sensitiveData;
 	}
 }
