@@ -1,22 +1,23 @@
 package pt.agap2.udemyrestfull.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import pt.agap2.udemyrestfull.model.Gender;
+import pt.agap2.udemyrestfull.serializer.GenderSerializer;
 
-@JsonPropertyOrder({"id", "address", "first_name", "last_name", "gender"})
 public class PersonDTO {
 
 	private Long id;
-	@JsonProperty("first_name")
 	private String firstName;
-	@JsonProperty("last_name")
 	private String lastName;
 	private String address;
-	@JsonIgnore
+	@JsonSerialize(using = GenderSerializer.class)
 	private Gender gender;
+	@JsonFormat(pattern = "dd-MM-yyyy")
+	private LocalDate birthDay = LocalDate.now();
 
 	public Long getId() {
 		return id;
@@ -47,5 +48,11 @@ public class PersonDTO {
 	}
 	public void setGender(Gender gender) {
 		this.gender = gender;
+	}
+	public LocalDate getBirthDay() {
+		return birthDay;
+	}
+	public void setBirthDay(LocalDate birthDay) {
+		this.birthDay = birthDay;
 	}
 }
