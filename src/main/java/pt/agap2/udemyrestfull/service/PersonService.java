@@ -5,8 +5,11 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import org.springframework.stereotype.Service;
 
+import pt.agap2.udemyrestfull.controllers.PersonController;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
 import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
@@ -25,18 +28,24 @@ public class PersonService {
 	public PersonDTO findById(Long id) {
 		logger.info("find one person");
 		var entity = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
-		return parseObject(entity, PersonDTO.class);
+		var dto =  parseObject(entity, PersonDTO.class);
+		addHateoasLinks(dto);
+		return dto;
 	}
 	
 	public List<PersonDTO> findAll() {
 		logger.info("findAll INFO");
-		return parseListObjects(personRep.findAll(), PersonDTO.class);
+		var people = parseListObjects(personRep.findAll(), PersonDTO.class);
+		people.forEach(this::addHateoasLinks);
+		return people;
 	}
 	
 	public PersonDTO create(PersonDTO p) {
 		logger.info("create person");
 		var entity = parseObject(p, Person.class);
-		return parseObject(personRep.save(entity), PersonDTO.class);
+		var dto = parseObject(personRep.save(entity), PersonDTO.class);
+		addHateoasLinks(dto);
+		return dto;
 	}
 	
 	public PersonDTO update(PersonDTO p) {
@@ -46,12 +55,22 @@ public class PersonService {
 		entity.setLastName(p.getLastName());
 		entity.setAddress(p.getAddress());
 		entity.setGender(p.getGender());
-		return parseObject(personRep.save(entity), PersonDTO.class);
+		var dto = parseObject(personRep.save(entity), PersonDTO.class);
+		addHateoasLinks(dto);
+		return dto;
 	}
 	
 	public void delete(Long id) {
 		logger.info("delete person");
 		Person del = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
 		personRep.delete(del);
+	}
+	
+	private void addHateoasLinks(PersonDTO dto) {
+		dto.add(linkTo(methodOn(PersonController.class).obterPessoa(dto.getId())).withSelfRel().withType("GET"));
+		dto.add(linkTo(methodOn(PersonController.class).findAll()).withRel("findAll").withType("GET"));
+		dto.add(linkTo(methodOn(PersonController.class).create(dto)).withRel("create").withType("POST"));
+		dto.add(linkTo(methodOn(PersonController.class).update(dto)).withRel("update").withType("PUT"));
+		dto.add(linkTo(methodOn(PersonController.class).delete(dto.getId())).withRel("delete").withType("DELETE"));
 	}
 }

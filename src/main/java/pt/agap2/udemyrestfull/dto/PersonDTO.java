@@ -1,8 +1,10 @@
 package pt.agap2.udemyrestfull.dto;
 
+import org.springframework.hateoas.RepresentationModel;
+
 import pt.agap2.udemyrestfull.model.Gender;
 
-public class PersonDTO {
+public class PersonDTO extends RepresentationModel<PersonDTO> {
 
 	private Long id;
 	private String firstName;
