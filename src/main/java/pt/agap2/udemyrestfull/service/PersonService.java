@@ -1,19 +1,21 @@
 package pt.agap2.udemyrestfull.service;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
+import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
+
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import org.springframework.stereotype.Service;
 
 import pt.agap2.udemyrestfull.controllers.PersonController;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.exception.RequiredObjectIsNullException;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
-import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
-import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
 import pt.agap2.udemyrestfull.model.Person;
 import pt.agap2.udemyrestfull.repository.PersonRepository;
 
@@ -41,6 +43,8 @@ public class PersonService {
 	}
 	
 	public PersonDTO create(PersonDTO p) {
+		if (p == null)
+			throw new RequiredObjectIsNullException();
 		logger.info("create person");
 		var entity = parseObject(p, Person.class);
 		var dto = parseObject(personRep.save(entity), PersonDTO.class);
@@ -49,6 +53,8 @@ public class PersonService {
 	}
 	
 	public PersonDTO update(PersonDTO p) {
+		if (p == null)
+			throw new RequiredObjectIsNullException();
 		logger.info("update person");
 		Person entity = personRep.findById(p.getId()).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
 		entity.setFirstName(p.getFirstName());
