@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
 import pt.agap2.udemyrestfull.service.PersonService;
 
+//@CrossOrigin(origins = "http://localhost:8080")
 @RestController
 @RequestMapping("person")
 @Tag(name = "People", description = "Endereço para gestão de pessoas")
@@ -33,12 +35,14 @@ public class PersonController implements PersonControllerDocs {
 	}
 	
 	@Override
+	@CrossOrigin(origins = "http://localhost:8080")
 	@GetMapping(value = "/{id}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
 	public PersonDTO obterPessoa(@PathVariable("id") Long id) {
 		return service.findById(id);
 	}
 
 	@Override
+	@CrossOrigin(origins = {"http://localhost:8080", "https://www.erudio.com.br"})
 	@PostMapping(consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE},
 			produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
 	public PersonDTO create(@RequestBody PersonDTO p) {
