@@ -1,7 +1,9 @@
 package pt.agap2.udemyrestfull.integration;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
 import pt.agap2.udemyrestfull.model.Gender;
 
+@XmlRootElement
 class PersonDTO {
 
 	private Long id;
