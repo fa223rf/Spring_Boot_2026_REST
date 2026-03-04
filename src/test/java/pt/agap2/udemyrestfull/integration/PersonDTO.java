@@ -9,6 +9,7 @@ class PersonDTO {
 	private String lastName;
 	private String address;
 	private Gender gender;
+	private Boolean enabled;
 
 	public Long getId() {
 		return id;
@@ -39,5 +40,11 @@ class PersonDTO {
 	}
 	public void setGender(Gender gender) {
 		this.gender = gender;
+	}
+	public Boolean getEnabled() {
+		return enabled;
+	}
+	public void setEnabled(Boolean enabled) {
+		this.enabled = enabled;
 	}
 }

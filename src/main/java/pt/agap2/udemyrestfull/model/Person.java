@@ -24,6 +24,8 @@ public class Person {
 	@Column(nullable = false, length = 6)
 	@Enumerated(EnumType.STRING)
 	private Gender gender;
+	@Column(nullable = false)
+	private Boolean enabled;
 
 	public Long getId() {
 		return id;
@@ -54,5 +56,11 @@ public class Person {
 	}
 	public void setGender(Gender gender) {
 		this.gender = gender;
+	}
+	public Boolean getEnabled() {
+		return enabled;
+	}
+	public void setEnabled(Boolean enabled) {
+		this.enabled = enabled;
 	}
 }

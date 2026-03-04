@@ -53,6 +53,16 @@ public interface PersonControllerDocs {
 			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
 	})
 	PersonDTO update(PersonDTO p);
+	
+	@Operation(summary = "Disable person", description = "Disabled one person by Id", tags = {"People"}, responses = {
+			@ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = PersonDTO.class) )),
+			@ApiResponse(responseCode = "204", description = "No content", content = @Content),
+			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content),
+			@ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+	})
+	PersonDTO disablePerson(Long id);
 
 	@Operation(summary = "Deletes a Person", description = "Deletes a specific person by their ID", tags = {"People"}, responses = {
 			@ApiResponse(responseCode = "204", description = "No content", content = @Content),

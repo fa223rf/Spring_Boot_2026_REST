@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import pt.agap2.udemyrestfull.controllers.PersonController;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
@@ -70,6 +71,17 @@ public class PersonService {
 		logger.info("delete person");
 		Person del = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
 		personRep.delete(del);
+	}
+	
+	@Transactional
+	public PersonDTO disablePerson(Long id) {
+		logger.info("disabled person");
+		personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
+		personRep.disablePerson(id);
+		var entity = personRep.findById(id).get();
+		var dto = parseObject(entity, PersonDTO.class);
+		addHateoasLinks(dto);
+		return dto;
 	}
 	
 	private void addHateoasLinks(PersonDTO dto) {
