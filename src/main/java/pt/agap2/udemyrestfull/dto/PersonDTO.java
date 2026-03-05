@@ -1,9 +1,11 @@
 package pt.agap2.udemyrestfull.dto;
 
 import org.springframework.hateoas.RepresentationModel;
+import org.springframework.hateoas.server.core.Relation;
 
 import pt.agap2.udemyrestfull.model.Gender;
 
+@Relation(collectionRelation = "people")
 public class PersonDTO extends RepresentationModel<PersonDTO> {
 
 	private Long id;

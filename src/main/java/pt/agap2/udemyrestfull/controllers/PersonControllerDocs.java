@@ -1,6 +1,7 @@
 package pt.agap2.udemyrestfull.controllers;
 
-import org.springframework.data.domain.Page;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -21,7 +22,7 @@ public interface PersonControllerDocs {
 			@ApiResponse(responseCode = "404", description = "Not found", content = @Content),
 			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
 	})
-	ResponseEntity<Page<PersonDTO>> findAll(Integer page, Integer size, String direction);
+	ResponseEntity<PagedModel<EntityModel<PersonDTO>>> findAll(Integer page, Integer size, String direction);
 
 	@Operation(summary = "Find person", description = "Find one person by Id", tags = {"People"}, responses = {
 			@ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = PersonDTO.class) )),

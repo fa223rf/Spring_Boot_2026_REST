@@ -2,16 +2,18 @@ package pt.agap2.udemyrestfull.service;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
-import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseListObjects;
 import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,9 @@ public class PersonService {
 	@Autowired
 	private PersonRepository personRep;
 	
+	@Autowired
+	private PagedResourcesAssembler<PersonDTO> assembler;
+	
 	public PersonDTO findById(Long id) {
 		logger.info("find one person");
 		var entity = personRep.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id não encontrado!"));
@@ -38,14 +43,18 @@ public class PersonService {
 		return dto;
 	}
 
-	public Page<PersonDTO> findAll(Pageable pageable) {
+	public PagedModel<EntityModel<PersonDTO>> findAll(Pageable pageable) {
 		logger.info("findAll INFO");
 		var page = personRep.findAll(pageable);
-		return page.map(person -> {
+		Page<PersonDTO> pagePersonDto = page.map(person -> {
 			var dto = parseObject(person, PersonDTO.class);
 			addHateoasLinks(dto);
-			return dto;
+			return dto; 
 		});
+		Link findAllLink = WebMvcLinkBuilder.linkTo(WebMvcLinkBuilder.methodOn(PersonController.class)
+				.findAll(pageable.getPageNumber(), pageable.getPageSize(), String.valueOf(pageable.getSort()))).withSelfRel();
+		
+		return assembler.toModel(pagePersonDto, findAllLink);
 	}
 	
 	public PersonDTO create(PersonDTO p) {
