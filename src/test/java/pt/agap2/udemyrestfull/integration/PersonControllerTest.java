@@ -18,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -235,6 +234,7 @@ class PersonControllerTest extends AbstractIntegrationTest {
 				.build();
 		var content = given(specification)
 				.accept(MediaType.APPLICATION_JSON_VALUE)
+				.queryParams("page", 0, "size", 10, "direction", "asc")
 				.when()
 				.get()
 				.then()
@@ -243,9 +243,11 @@ class PersonControllerTest extends AbstractIntegrationTest {
 				.extract()
 				.body()
 				.asString();
-		List<PersonDTO> people = objectMapper.readValue(content, new TypeReference<List<PersonDTO>>() {});
+		WrapperPersonDTO wrapper = objectMapper.readValue(content, WrapperPersonDTO.class);
+		List<PersonDTO> people = wrapper.getEmbedded().getPeople();
 		PersonDTO firstPerson = people.get(0);
 		assertNotNull(firstPerson.getId());
+		assertEquals("Abbe", firstPerson.getFirstName());
 	}
 	
 	private static PersonDTO mockPerson() {

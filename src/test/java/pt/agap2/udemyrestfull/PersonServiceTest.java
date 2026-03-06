@@ -59,7 +59,7 @@ class PersonServiceTest {
     	assertNotNull(result.getId());
     	assertNotNull(result.getLinks());
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("self") && link.getHref().endsWith("/person/1") && link.getType().equals("GET")));
-    	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().endsWith("/person") && link.getType().equals("GET")));
+    	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().contains("/person") && link.getType().equals("GET")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("create") && link.getHref().endsWith("/person") && link.getType().equals("POST")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("update") && link.getHref().endsWith("/person") && link.getType().equals("PUT")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("delete") && link.getHref().endsWith("/person/1") && link.getType().equals("DELETE")));
@@ -79,7 +79,7 @@ class PersonServiceTest {
     	assertNotNull(result.getId());
     	assertNotNull(result.getLinks());
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("self") && link.getHref().endsWith("/person/1") && link.getType().equals("GET")));
-    	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().endsWith("/person") && link.getType().equals("GET")));
+    	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().contains("/person") && link.getType().equals("GET")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("create") && link.getHref().endsWith("/person") && link.getType().equals("POST")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("update") && link.getHref().endsWith("/person") && link.getType().equals("PUT")));
     	assertTrue(result.getLinks().stream().anyMatch(link -> link.getRel().value().equals("delete") && link.getHref().endsWith("/person/1") && link.getType().equals("DELETE")));
@@ -118,7 +118,7 @@ class PersonServiceTest {
     	assertNotNull(personOne.getId());
     	assertNotNull(personOne.getLinks());
     	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("self") && link.getHref().endsWith("/person/1") && link.getType().equals("GET")));
-    	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().endsWith("/person") && link.getType().equals("GET")));
+    	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("findAll") && link.getHref().contains("/person") && link.getType().equals("GET")));
     	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("create") && link.getHref().endsWith("/person") && link.getType().equals("POST")));
     	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("update") && link.getHref().endsWith("/person") && link.getType().equals("PUT")));
     	assertTrue(personOne.getLinks().stream().anyMatch(link -> link.getRel().value().equals("delete") && link.getHref().endsWith("/person/1") && link.getType().equals("DELETE")));
