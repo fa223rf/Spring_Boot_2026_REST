@@ -23,6 +23,16 @@ public interface PersonControllerDocs {
 			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
 	})
 	ResponseEntity<PagedModel<EntityModel<PersonDTO>>> findAll(Integer page, Integer size, String direction);
+	
+	@Operation(summary = "Find people by Name", description = "Find people by first name", tags = {"People"}, responses = {
+			@ApiResponse(responseCode = "200", description = "Success", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = PersonDTO.class) ))),
+			@ApiResponse(responseCode = "204", description = "No content", content = @Content),
+			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content),
+			@ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+	})
+	ResponseEntity<PagedModel<EntityModel<PersonDTO>>> findByName(String firstName, Integer page, Integer size, String direction);
 
 	@Operation(summary = "Find person", description = "Find one person by Id", tags = {"People"}, responses = {
 			@ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = PersonDTO.class) )),

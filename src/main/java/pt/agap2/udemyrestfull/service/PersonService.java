@@ -44,7 +44,7 @@ public class PersonService {
 	}
 
 	public PagedModel<EntityModel<PersonDTO>> findAll(Pageable pageable) {
-		logger.info("findAll INFO");
+		logger.info("find all people");
 		var page = personRep.findAll(pageable);
 		Page<PersonDTO> pagePersonDto = page.map(person -> {
 			var dto = parseObject(person, PersonDTO.class);
@@ -53,6 +53,20 @@ public class PersonService {
 		});
 		Link findAllLink = WebMvcLinkBuilder.linkTo(WebMvcLinkBuilder.methodOn(PersonController.class)
 				.findAll(pageable.getPageNumber(), pageable.getPageSize(), String.valueOf(pageable.getSort()))).withSelfRel();
+		
+		return assembler.toModel(pagePersonDto, findAllLink);
+	}
+	
+	public PagedModel<EntityModel<PersonDTO>> findByName(String firstName, Pageable pageable) {
+		logger.info("find by name");
+		var page = personRep.findPeopleByName(firstName, pageable);
+		Page<PersonDTO> pagePersonDto = page.map(person -> {
+			var dto = parseObject(person, PersonDTO.class);
+			addHateoasLinks(dto);
+			return dto; 
+		});
+		Link findAllLink = WebMvcLinkBuilder.linkTo(WebMvcLinkBuilder.methodOn(PersonController.class)
+				.findByName(firstName, pageable.getPageNumber(), pageable.getPageSize(), String.valueOf(pageable.getSort()))).withSelfRel();
 		
 		return assembler.toModel(pagePersonDto, findAllLink);
 	}

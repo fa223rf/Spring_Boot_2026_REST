@@ -39,8 +39,18 @@ public class PersonController implements PersonControllerDocs {
 			@RequestParam(value = "direction", defaultValue = "asc") String direction) {
 		Direction direc = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
 		return ResponseEntity.ok(service.findAll(PageRequest.of(page, size, Sort.by(direc, "firstName"))));
-	}	
+	}
 	
+	@Override
+	@GetMapping(value = "/findByName/{firstName}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
+	public ResponseEntity<PagedModel<EntityModel<PersonDTO>>> findByName(@PathVariable("firstName") String firstName,
+			@RequestParam(value = "page", defaultValue = "0") Integer page,
+			@RequestParam(value = "size", defaultValue = "12") Integer size,
+			@RequestParam(value = "direction", defaultValue = "asc") String direction) {
+		Direction direc = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
+		return ResponseEntity.ok(service.findByName(firstName, PageRequest.of(page, size, Sort.by(direc, "firstName"))));
+	}	
+
 	@Override
 	@GetMapping(value = "/{id}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
 	public PersonDTO obterPessoa(@PathVariable("id") Long id) {
