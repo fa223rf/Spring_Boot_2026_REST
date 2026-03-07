@@ -1,8 +1,10 @@
-package pt.agap2.udemyrestfull.integration;
+package pt.agap2.udemyrestfull.integration.wrappers;
 
 import java.util.List;
 
-class PersonEmbeddedDTO {
+import pt.agap2.udemyrestfull.integration.PersonDTO;
+
+public class PersonEmbeddedDTO {
 
 	private List<PersonDTO> people;
 

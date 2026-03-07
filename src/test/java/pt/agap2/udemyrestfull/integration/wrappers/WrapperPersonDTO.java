@@ -1,4 +1,4 @@
-package pt.agap2.udemyrestfull.integration;
+package pt.agap2.udemyrestfull.integration.wrappers;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

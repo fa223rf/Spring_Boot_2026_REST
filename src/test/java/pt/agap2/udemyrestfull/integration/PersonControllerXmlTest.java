@@ -29,6 +29,7 @@ import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import pt.agap2.udemyrestfull.config.TestConfigs;
+import pt.agap2.udemyrestfull.integration.wrappers.PagedPersonModel;
 import pt.agap2.udemyrestfull.model.Gender;
 
 @SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
@@ -179,6 +180,7 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
 	void findAll() throws JsonMappingException, JsonProcessingException {
 		var content = given(specification)
 				.accept(MediaType.APPLICATION_XML_VALUE)
+				.queryParams("page", 0, "size", 10, "direction", "asc")
 				.when()
 				.get()
 				.then()
@@ -187,9 +189,11 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
 				.extract()
 				.body()
 				.asString();
-		List<PersonDTO> people = objectMapper.readValue(content, new TypeReference<List<PersonDTO>>() {});
+		PagedPersonModel wrapper = objectMapper.readValue(content, PagedPersonModel.class);
+		List<PersonDTO> people = wrapper.getContent();
 		PersonDTO firstPerson = people.get(0);
 		assertNotNull(firstPerson.getId());
+		assertEquals("Abbe", firstPerson.getFirstName());
 	}
 	
 	private static PersonDTO mockPerson() {

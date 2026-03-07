@@ -27,6 +27,7 @@ import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import pt.agap2.udemyrestfull.config.TestConfigs;
+import pt.agap2.udemyrestfull.integration.wrappers.PagedPersonModel;
 import pt.agap2.udemyrestfull.model.Gender;
 
 @SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
@@ -172,6 +173,7 @@ class PersonControllerYamlTest extends AbstractIntegrationTest {
 	void findAll() {
 		var response = given(specification)
 				.accept(MediaType.APPLICATION_YAML_VALUE)
+				.queryParams("page", 0, "size", 10, "direction", "asc")
 				.when()
 				.get()
 				.then()
@@ -179,10 +181,11 @@ class PersonControllerYamlTest extends AbstractIntegrationTest {
 				.contentType(MediaType.APPLICATION_YAML_VALUE)
 				.extract()
 				.body()
-				.as(PersonDTO[].class, objectMapper);
-		List<PersonDTO> people = Arrays.asList(response);
+				.as(PagedPersonModel.class, objectMapper);
+		List<PersonDTO> people = response.getContent();
 		PersonDTO firstPerson = people.get(0);
 		assertNotNull(firstPerson.getId());
+		assertEquals("Abbe", firstPerson.getFirstName());
 	}
 	
 	private static PersonDTO mockPerson() {

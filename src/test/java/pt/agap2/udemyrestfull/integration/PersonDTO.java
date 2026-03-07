@@ -4,7 +4,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import pt.agap2.udemyrestfull.model.Gender;
 
 @XmlRootElement
-class PersonDTO {
+public class PersonDTO {
 
 	private Long id;
 	private String firstName;

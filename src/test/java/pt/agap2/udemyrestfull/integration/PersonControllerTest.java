@@ -28,6 +28,7 @@ import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import pt.agap2.udemyrestfull.config.TestConfigs;
+import pt.agap2.udemyrestfull.integration.wrappers.WrapperPersonDTO;
 import pt.agap2.udemyrestfull.model.Gender;
 
 @SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
