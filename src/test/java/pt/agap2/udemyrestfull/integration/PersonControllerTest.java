@@ -251,6 +251,28 @@ class PersonControllerTest extends AbstractIntegrationTest {
 		assertEquals("Abbe", firstPerson.getFirstName());
 	}
 	
+	@Test
+	@Order(9)
+	void findByName() throws JsonMappingException, JsonProcessingException {
+		var content = given(specification)
+				.accept(MediaType.APPLICATION_JSON_VALUE)
+				.pathParam("firstName", "and")
+				.queryParams("page", 0, "size", 6, "direction", "asc")
+				.when()
+				.get("findByName/{firstName}")
+				.then()
+				.statusCode(200)
+				.contentType(MediaType.APPLICATION_JSON_VALUE)
+				.extract()
+				.body()
+				.asString();
+		WrapperPersonDTO wrapper = objectMapper.readValue(content, WrapperPersonDTO.class);
+		List<PersonDTO> people = wrapper.getEmbedded().getPeople();
+		PersonDTO firstPerson = people.get(0);
+		assertNotNull(firstPerson.getId());
+		assertEquals("Anderson", firstPerson.getFirstName());
+	}
+	
 	private static PersonDTO mockPerson() {
 		PersonDTO person = new PersonDTO();
 		person.setFirstName("Zezinho");

@@ -18,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -194,6 +193,28 @@ class PersonControllerXmlTest extends AbstractIntegrationTest {
 		PersonDTO firstPerson = people.get(0);
 		assertNotNull(firstPerson.getId());
 		assertEquals("Abbe", firstPerson.getFirstName());
+	}
+	
+	@Test
+	@Order(7)
+	void findByName() throws JsonMappingException, JsonProcessingException {
+		var content = given(specification)
+				.accept(MediaType.APPLICATION_XML_VALUE)
+				.pathParam("firstName", "and")
+				.queryParams("page", 0, "size", 6, "direction", "asc")
+				.when()
+				.get("findByName/{firstName}")
+				.then()
+				.statusCode(200)
+				.contentType(MediaType.APPLICATION_XML_VALUE)
+				.extract()
+				.body()
+				.asString();
+		PagedPersonModel wrapper = objectMapper.readValue(content, PagedPersonModel.class);
+		List<PersonDTO> people = wrapper.getContent();
+		PersonDTO firstPerson = people.get(0);
+		assertNotNull(firstPerson.getId());
+		assertEquals("Anderson", firstPerson.getFirstName());
 	}
 	
 	private static PersonDTO mockPerson() {

@@ -18,6 +18,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.EncoderConfig;
 import io.restassured.config.RestAssuredConfig;
@@ -186,6 +189,27 @@ class PersonControllerYamlTest extends AbstractIntegrationTest {
 		PersonDTO firstPerson = people.get(0);
 		assertNotNull(firstPerson.getId());
 		assertEquals("Abbe", firstPerson.getFirstName());
+	}
+	
+	@Test
+	@Order(7)
+	void findByName() {
+		var response = given(specification)
+				.accept(MediaType.APPLICATION_YAML_VALUE)
+				.pathParam("firstName", "and")
+				.queryParams("page", 0, "size", 6, "direction", "asc")
+				.when()
+				.get("findByName/{firstName}")
+				.then()
+				.statusCode(200)
+				.contentType(MediaType.APPLICATION_YAML_VALUE)
+				.extract()
+				.body()
+				.as(PagedPersonModel.class, objectMapper);
+		List<PersonDTO> people = response.getContent();
+		PersonDTO firstPerson = people.get(0);
+		assertNotNull(firstPerson.getId());
+		assertEquals("Anderson", firstPerson.getFirstName());
 	}
 	
 	private static PersonDTO mockPerson() {
