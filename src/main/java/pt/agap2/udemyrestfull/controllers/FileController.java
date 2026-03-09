@@ -1,6 +1,8 @@
 package pt.agap2.udemyrestfull.controllers;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +32,10 @@ public class FileController implements FileControllerDocs {
 		return new UploadFileResponseDTO(fileName, fileDownloadUri, file.getContentType(), file.getSize());
 	}
 
+	@PostMapping("uploadMultipleFiles")
 	@Override
-	public List<UploadFileResponseDTO> uploadFile(MultipartFile[] file) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<UploadFileResponseDTO> uploadFile(@RequestParam("files") MultipartFile[] files) {
+		return Arrays.asList(files).stream().map(file -> uploadFile(file)).collect(Collectors.toList());
 	}
 
 	@Override
