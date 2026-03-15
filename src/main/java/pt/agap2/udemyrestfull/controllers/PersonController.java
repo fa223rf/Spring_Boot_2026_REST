@@ -1,5 +1,7 @@
 package pt.agap2.udemyrestfull.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
@@ -84,4 +87,9 @@ public class PersonController implements PersonControllerDocs {
 		return ResponseEntity.noContent().build();
 	}
 
+	@Override
+	@PostMapping(value = "massCreation", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
+	public List<PersonDTO> massiveCreation(@RequestParam("file") MultipartFile file) {
+		return service.massCreation(file);
+	}
 }

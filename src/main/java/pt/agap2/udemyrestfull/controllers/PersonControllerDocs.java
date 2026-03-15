@@ -1,9 +1,12 @@
 package pt.agap2.udemyrestfull.controllers;
 
+import java.util.List;
+
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -82,5 +85,15 @@ public interface PersonControllerDocs {
 			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
 	})
 	ResponseEntity<?> delete(Long id);
+	
+	@Operation(summary = "Massive creation person", description = "Massive creation person of CSV ou XLSX file", tags = {"People"}, responses = {
+			@ApiResponse(responseCode = "200", description = "Success", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = PersonDTO.class) ))),
+			@ApiResponse(responseCode = "204", description = "No content", content = @Content),
+			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content),
+			@ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+	})
+	List<PersonDTO> massiveCreation(MultipartFile file);
 
 }

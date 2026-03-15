@@ -4,6 +4,10 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static pt.agap2.udemyrestfull.mapper.ObjectMapper.parseObject;
 
+import java.io.InputStream;
+import java.util.List;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,11 +20,16 @@ import org.springframework.hateoas.PagedModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import pt.agap2.udemyrestfull.controllers.PersonController;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.exception.BadRequestException;
+import pt.agap2.udemyrestfull.exception.FileStorageException;
 import pt.agap2.udemyrestfull.exception.RequiredObjectIsNullException;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
+import pt.agap2.udemyrestfull.importer.FileImport;
+import pt.agap2.udemyrestfull.importer.FileImportFactory;
 import pt.agap2.udemyrestfull.model.Person;
 import pt.agap2.udemyrestfull.repository.PersonRepository;
 
@@ -34,6 +43,9 @@ public class PersonService {
 	
 	@Autowired
 	private PagedResourcesAssembler<PersonDTO> assembler;
+	
+	@Autowired
+	private FileImportFactory importer;
 	
 	public PersonDTO findById(Long id) {
 		logger.info("find one person");
@@ -112,10 +124,30 @@ public class PersonService {
 		return dto;
 	}
 	
+	public List<PersonDTO> massCreation(MultipartFile file) {
+		logger.info("Import people from file");
+		if (file.isEmpty())
+			throw new BadRequestException("Indique um ficheiro válido.");
+		try (InputStream is = file.getInputStream()) {
+			String filename = Optional.ofNullable(file.getOriginalFilename()).orElseThrow(() -> new BadRequestException("Nome ficheiro inválido"));
+			FileImport importer = this.importer.getImporter(filename);
+			List<Person> entities = importer.importFile(is).stream().map(dto -> personRep.save(parseObject(dto, Person.class))).toList();
+			return entities.stream().map(entity -> {
+				var dto = parseObject(entity, PersonDTO.class);
+				addHateoasLinks(dto);
+				return dto;
+			}).toList();
+		} catch (Exception e) {
+			throw new FileStorageException("Erro ao processar ficheiro");
+		}
+	}
+	
 	private void addHateoasLinks(PersonDTO dto) {
 		dto.add(linkTo(methodOn(PersonController.class).obterPessoa(dto.getId())).withSelfRel().withType("GET"));
 		dto.add(linkTo(methodOn(PersonController.class).findAll(0, 12, "asc")).withRel("findAll").withType("GET"));
+		dto.add(linkTo(methodOn(PersonController.class).findByName("", 0, 12, "asc")).withRel("findByName").withType("GET"));
 		dto.add(linkTo(methodOn(PersonController.class).create(dto)).withRel("create").withType("POST"));
+		dto.add(linkTo(methodOn(PersonController.class)).slash("massiveCreation").withRel("massiveCreation").withType("POST"));
 		dto.add(linkTo(methodOn(PersonController.class).update(dto)).withRel("update").withType("PUT"));
 		dto.add(linkTo(methodOn(PersonController.class).delete(dto.getId())).withRel("delete").withType("DELETE"));
 		dto.add(linkTo(methodOn(PersonController.class).disablePerson(dto.getId())).withRel("disablePerson").withType("PATCH"));

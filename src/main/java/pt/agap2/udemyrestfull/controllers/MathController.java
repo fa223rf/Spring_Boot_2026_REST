@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import pt.agap2.udemyrestfull.exception.UnsupportedMathOperationException;
+import pt.agap2.udemyrestfull.exception.BadRequestException;
 
 @RestController
 @RequestMapping("math")
@@ -16,7 +16,7 @@ public class MathController {
 			@PathVariable("numberTwo") String numberTwo) {
 		
 		if (! isNumeric(numberOne) || ! isNumeric(numberTwo))
-			throw new UnsupportedMathOperationException("Numero inválido");
+			throw new BadRequestException("Numero inválido");
 		return convertNumber(numberOne) + convertNumber(numberTwo);
 	}
 	
@@ -25,7 +25,7 @@ public class MathController {
 			@PathVariable("numberTwo") String numberTwo) {
 		
 		if (! isNumeric(numberOne) || ! isNumeric(numberTwo))
-			throw new UnsupportedMathOperationException("Numero inválido");
+			throw new BadRequestException("Numero inválido");
 		return convertNumber(numberOne) - convertNumber(numberTwo);
 	}
 	
@@ -34,7 +34,7 @@ public class MathController {
 			@PathVariable("numberTwo") String numberTwo) {
 		
 		if (! isNumeric(numberOne) || ! isNumeric(numberTwo))
-			throw new UnsupportedMathOperationException("Numero inválido");
+			throw new BadRequestException("Numero inválido");
 		return convertNumber(numberOne) / convertNumber(numberTwo);
 	}
 	
@@ -43,7 +43,7 @@ public class MathController {
 			@PathVariable("numberTwo") String numberTwo) {
 		
 		if (! isNumeric(numberOne) || ! isNumeric(numberTwo))
-			throw new UnsupportedMathOperationException("Numero inválido");
+			throw new BadRequestException("Numero inválido");
 		return convertNumber(numberOne) * convertNumber(numberTwo);
 	}
 	
@@ -51,7 +51,7 @@ public class MathController {
 	public Double raiz(@PathVariable("numberOne") String numberOne) {
 		
 		if (! isNumeric(numberOne))
-			throw new UnsupportedMathOperationException("Numero inválido");
+			throw new BadRequestException("Numero inválido");
 		return Math.sqrt(convertNumber(numberOne));
 	}
 	
