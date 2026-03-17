@@ -11,6 +11,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
@@ -28,6 +29,8 @@ import pt.agap2.udemyrestfull.exception.BadRequestException;
 import pt.agap2.udemyrestfull.exception.FileStorageException;
 import pt.agap2.udemyrestfull.exception.RequiredObjectIsNullException;
 import pt.agap2.udemyrestfull.exception.ResourceNotFoundException;
+import pt.agap2.udemyrestfull.exporter.FileExporter;
+import pt.agap2.udemyrestfull.exporter.FileExporterFactory;
 import pt.agap2.udemyrestfull.importer.FileImport;
 import pt.agap2.udemyrestfull.importer.FileImportFactory;
 import pt.agap2.udemyrestfull.model.Person;
@@ -46,6 +49,9 @@ public class PersonService {
 	
 	@Autowired
 	private FileImportFactory importer;
+	
+	@Autowired
+	private FileExporterFactory exporter;
 	
 	public PersonDTO findById(Long id) {
 		logger.info("find one person");
@@ -142,6 +148,18 @@ public class PersonService {
 		}
 	}
 	
+	public Resource export(Pageable pageable, String acceptHeader) {
+		logger.info("Export a people page");
+		var page = personRep.findAll(pageable);
+		List<PersonDTO> listPersonDto = page.map(person -> parseObject(person, PersonDTO.class)).getContent();
+		FileExporter fileExpo = exporter.getExporter(acceptHeader);
+		try {
+			return fileExpo.exportFile(listPersonDto);
+		} catch (Exception e) {
+			throw new RuntimeException("Erro ao exportar ficheiro!");
+		}
+	}
+	
 	private void addHateoasLinks(PersonDTO dto) {
 		dto.add(linkTo(methodOn(PersonController.class).obterPessoa(dto.getId())).withSelfRel().withType("GET"));
 		dto.add(linkTo(methodOn(PersonController.class).findAll(0, 12, "asc")).withRel("findAll").withType("GET"));
@@ -151,6 +169,7 @@ public class PersonService {
 		dto.add(linkTo(methodOn(PersonController.class).update(dto)).withRel("update").withType("PUT"));
 		dto.add(linkTo(methodOn(PersonController.class).delete(dto.getId())).withRel("delete").withType("DELETE"));
 		dto.add(linkTo(methodOn(PersonController.class).disablePerson(dto.getId())).withRel("disablePerson").withType("PATCH"));
+		dto.add(linkTo(methodOn(PersonController.class).exportPage(0, 12, "asc", null)).withRel("exportPage").withType("GET").withTitle("Export people"));
 		
 	}
 }

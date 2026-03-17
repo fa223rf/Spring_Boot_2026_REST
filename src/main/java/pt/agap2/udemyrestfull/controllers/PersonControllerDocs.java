@@ -2,6 +2,7 @@ package pt.agap2.udemyrestfull.controllers;
 
 import java.util.List;
 
+import org.springframework.core.io.Resource;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
@@ -13,7 +14,9 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.exporter.FileExporterFactory;
 
 public interface PersonControllerDocs {
 
@@ -95,5 +98,15 @@ public interface PersonControllerDocs {
 			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
 	})
 	List<PersonDTO> massiveCreation(MultipartFile file);
+	
+	@Operation(summary = "Export people", description = "Export a page of people in CSV or XLSX format", tags = {"People"}, responses = {
+			@ApiResponse(responseCode = "200", description = "Success", content = {@Content(mediaType = FileExporterFactory.TEXT_CSV), @Content(mediaType = FileExporterFactory.APPLICATION_XLSX)} ),
+			@ApiResponse(responseCode = "204", description = "No content", content = @Content),
+			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content),
+			@ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content),
+			@ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+	})
+	ResponseEntity<Resource> exportPage(Integer page, Integer size, String direction, HttpServletRequest request);
 
 }

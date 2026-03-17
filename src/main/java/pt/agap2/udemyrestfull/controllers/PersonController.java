@@ -3,11 +3,14 @@ package pt.agap2.udemyrestfull.controllers;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,7 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import pt.agap2.udemyrestfull.dto.PersonDTO;
+import pt.agap2.udemyrestfull.exporter.FileExporterFactory;
 import pt.agap2.udemyrestfull.service.PersonService;
 
 //@CrossOrigin(origins = "http://localhost:8080")
@@ -91,5 +96,22 @@ public class PersonController implements PersonControllerDocs {
 	@PostMapping(value = "massCreation", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_YAML_VALUE})
 	public List<PersonDTO> massiveCreation(@RequestParam("file") MultipartFile file) {
 		return service.massCreation(file);
+	}
+
+	@Override
+	@GetMapping(value = "exportPage", produces = {FileExporterFactory.TEXT_CSV, FileExporterFactory.APPLICATION_XLSX})
+	public ResponseEntity<Resource> exportPage(Integer page, Integer size, String direction, HttpServletRequest request) {
+		Direction direc = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
+		Pageable pageReq = PageRequest.of(page, size, Sort.by(direc, "firstName"));
+		String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
+		Resource file = service.export(pageReq, acceptHeader);
+		if (acceptHeader == null)
+			acceptHeader = "application/octet-stream";
+		var fileExtension = FileExporterFactory.APPLICATION_XLSX.equalsIgnoreCase(acceptHeader) ? ".xlsx" : ".csv";
+		var fileName = "people_exported" + fileExtension;
+		return ResponseEntity.ok()
+				.contentType(MediaType.parseMediaType(acceptHeader))
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+				.body(file);
 	}
 }
