@@ -1,6 +1,7 @@
 package pt.agap2.udemyrestfull.controllers;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -99,15 +100,20 @@ public class PersonController implements PersonControllerDocs {
 	}
 
 	@Override
-	@GetMapping(value = "exportPage", produces = {FileExporterFactory.TEXT_CSV, FileExporterFactory.APPLICATION_XLSX})
+	@GetMapping(value = "exportPage", produces = {FileExporterFactory.TEXT_CSV, FileExporterFactory.APPLICATION_XLSX, FileExporterFactory.APPLICATION_PDF})
 	public ResponseEntity<Resource> exportPage(Integer page, Integer size, String direction, HttpServletRequest request) {
 		Direction direc = "desc".equalsIgnoreCase(direction) ? Direction.DESC : Direction.ASC;
 		Pageable pageReq = PageRequest.of(page, size, Sort.by(direc, "firstName"));
 		String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
 		Resource file = service.export(pageReq, acceptHeader);
+		Map<String, String> extensionMap = Map.of(
+				FileExporterFactory.TEXT_CSV, ".csv",
+				FileExporterFactory.APPLICATION_XLSX, ".xlsx",
+				FileExporterFactory.APPLICATION_PDF, ".pdf"
+				);
+		var fileExtension = extensionMap.getOrDefault(acceptHeader, "");
 		if (acceptHeader == null)
 			acceptHeader = "application/octet-stream";
-		var fileExtension = FileExporterFactory.APPLICATION_XLSX.equalsIgnoreCase(acceptHeader) ? ".xlsx" : ".csv";
 		var fileName = "people_exported" + fileExtension;
 		return ResponseEntity.ok()
 				.contentType(MediaType.parseMediaType(acceptHeader))

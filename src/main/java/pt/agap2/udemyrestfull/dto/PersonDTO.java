@@ -52,4 +52,11 @@ public class PersonDTO extends RepresentationModel<PersonDTO> {
 		this.enabled = enabled;
 	}
 	
+	public String getName() {
+		return firstName + " " + lastName;
+	}
+	
+	public String getGenero() {
+		return gender.name();
+	}
 }

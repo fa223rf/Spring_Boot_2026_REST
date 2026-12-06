@@ -156,7 +156,7 @@ public class PersonService {
 		try {
 			return fileExpo.exportFile(listPersonDto);
 		} catch (Exception e) {
-			throw new RuntimeException("Erro ao exportar ficheiro!");
+			throw new RuntimeException("Erro ao exportar ficheiro!", e);
 		}
 	}
 	
